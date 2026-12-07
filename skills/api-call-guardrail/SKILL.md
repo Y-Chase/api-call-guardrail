@@ -1,32 +1,59 @@
 ---
 name: api-call-guardrail
 description: >
-  API call cost and call-count discipline for Python and TypeScript/JavaScript coding projects.
-  Use this skill whenever a task will run, test, debug, or retry code that can make billable
-  outbound API calls, or when an AI agent (tool/function calling) can loop. Ask the install
-  mode (full initialization vs policy-only) through the question tool before any setup;
-  policy-only copies the standalone project standard in
-  `references/api-call-and-tool-calling-policy.md` into an existing agent markdown file. In
-  full mode, install and run mandatory Python AST + regex, TypeScript/JavaScript AST + regex,
-  Semgrep, and AI-agent tool-loop scans; cross-validate call evidence; find API keys, call
-  types, core logic, duplicate/wasteful calls, and risk; always scan API calls and AI-agent
-  tool calling together (both channels on every scan, no project classification step) and
-  manually explore the codebase when a scanner is uncertain or unsupported; find agent tool
-  handlers that make paid API calls
-  and require an explicit loop/tool-call limit for each; ask every API-type price once at
-  onboarding, store it in the project registry, never ask again before every run, update it
-  only from user-supplied information (never search for prices), and recommend asking the
-  project manager when the user answers unknown; write the standing process only to the
-  current project's agent memory document (never user-global memory); estimate calls from the
-  actual invocation parameters and hard-stop every instrumented execution at 100 API attempts
-  (exit code 101) and 100 tool calls (exit code 102); require a fresh pre-run incremental scan
-  and explicit confirmation before every execution; force-open the local daily dashboard in a
-  browser after every execution; and report actual daily call and tool-call totals.
+  A coding-agent guardrail skill for Python and TypeScript/JavaScript projects that makes
+  billable outbound API calls and AI-agent tool loops visible, estimated, and hard-capped
+  before code runs for real. It is a workflow of SKILL.md plus local scripts, a project
+  registry, and daily ledgers for AI coding agents (Claude Code, Codex, VS Code Copilot); not a
+  library, proxy, or billing service. Use it to run, test, debug, retry, or modify code that
+  can make paid API calls (LLM token APIs, vendor REST/SDK), to guard an AI agent with
+  tool/function calling that can loop, to review a repository's API cost risk before trusting
+  an agent with keys, or to adopt the standard as project rules only (policy-only). It asks
+  one install-mode question, scans API calls and tool loops together (Python AST+regex,
+  TypeScript/JavaScript AST+regex, Semgrep, agent tool-loop scanner), asks each price once,
+  enforces 100 API calls (exit 101) and 100 tool calls (exit 102) per run, and shows daily
+  totals in a local dashboard.
 license: MIT
-version: 2.19.6
+version: 2.19.7
 ---
 
 # API Call Guardrail
+
+## What this skill is — and when to use it
+
+This is a **coding-agent guardrail skill**: one `SKILL.md` plus local Python and Node scripts
+that make billable outbound API calls and AI-agent tool loops visible, estimated, and
+hard-capped **before** a program runs for real. It is a workflow for AI coding agents (Claude
+Code, Codex, VS Code GitHub Copilot) — not a library the application imports, not a network
+proxy, and not a billing service. It reads the project's code, keeps a project-local registry,
+scan reports, and daily ledgers under `.api-guardrail/`, and enforces the ceilings in an
+instrumented copy of the program.
+
+**What it is for**
+
+1. Find every billable call site and agent tool loop in Python and TypeScript/JavaScript code,
+   with `file:line` evidence, risk, and duplicate/wasteful-call findings.
+2. Estimate the real call count from the parameters the program will receive, and require an
+   explicit confirmation before every execution.
+3. Enforce fixed ceilings that no approval can raise: 100 API attempts per process (exit
+   `101`) and 100 tool calls per process (exit `102`).
+4. Keep user-supplied prices in a local price book, count every attempt in daily ledgers, and
+   show daily totals in a local dashboard after every run.
+
+**Use this skill when a task will …**
+
+- run, test, debug, retry, or modify code that can make paid API calls — LLM token APIs
+  (OpenAI, Anthropic, Google, or local models billed per token) and vendor REST/SDK endpoints;
+- execute an AI agent that uses tool/function calling (OpenAI, Anthropic, LangChain/LangGraph,
+  LlamaIndex, CrewAI, AutoGen, Semantic Kernel, Pydantic AI, smolagents, OpenAI Agents SDK,
+  Google GenAI, Genkit, Vercel AI SDK, Mastra, MCP, or a hand-written dispatcher) whose tools
+  can reach paid APIs;
+- review a repository's API cost risk before handing an agent production keys;
+- verify a production integration once and then develop against a sanitized mock;
+- adopt the team standard without enforcement — choose **policy-only**.
+
+Out of scope: languages other than Python and TypeScript/JavaScript, and calls made outside the
+instrumented copy (the skill cannot meter traffic it never runs).
 
 > **INSTALL MODE GATE — ASK BEFORE INITIALIZATION, ONCE PER PROJECT.**
 >
@@ -1975,8 +2002,8 @@ existing record; do not erase previously approved entries.
   ],
   "skill_update": {
     "checked_at": "2026-11-29T10:00:00Z",
-    "installed_version": "2.19.6",
-    "remote_version": "2.19.6",
+    "installed_version": "2.19.7",
+    "remote_version": "2.19.7",
     "status": "up_to_date",
     "deferred_version": null
   },

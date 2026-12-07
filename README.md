@@ -2,6 +2,41 @@
 
 <a href="https://skills.sh/Y-Chase/api-call-guardrail/api-call-guardrail"><img alt="skills.sh" src="https://img.shields.io/badge/skills.sh-api--call--guardrail-3c1f76"></a>
 
+## What this skill is — purpose and use cases
+
+A **coding-agent skill** that makes billable outbound API calls and AI-agent tool loops
+visible, estimated, and hard-capped **before** Python or TypeScript/JavaScript code runs for
+real. It is a workflow for AI coding agents (Claude Code, Codex, VS Code GitHub Copilot):
+`SKILL.md` tells the agent how to inspect and change the project, and the bundled Python/Node
+scripts keep the project-local registry, scan reports, daily ledgers, and dashboard under
+`.api-guardrail/`. It is **not** a library the application imports, a network proxy, or a
+billing service — it reads the code and instruments a disposable copy of the program.
+
+**What it is for**
+
+- **Cost-risk review before execution** — find every billable call site and agent tool loop
+  with `file:line` evidence, so a script cannot quietly turn into thousands of paid calls.
+- **A real estimate, then a hard ceiling** — derive the call count from the actual CLI/env/
+  config parameters, wait for an explicit Run, and stop the process at 100 API attempts
+  (exit `101`) or 100 tool calls (exit `102`) regardless of what was approved.
+- **Prices and totals that come from you** — ask each API type's price once, keep it in the
+  project's local price book, count every attempt in daily ledgers, and show daily totals in a
+  local dashboard after every run.
+- **A standing team standard (policy-only)** — write the same call-count and tool-loop rules
+  into an existing project instruction file without installing scans or scripts.
+
+**Use it when…**
+
+- a script, CLI, worker, notebook, or test suite calls paid APIs (LLM token APIs, vendor
+  REST/SDK);
+- you are about to run, debug, retry, or refactor code that could fan out into many calls;
+- an AI agent uses tool/function calling and its tools reach paid APIs;
+- production keys are involved and you want the one-verification-call-then-mock path;
+- you want a repository reviewed for API cost risk before handing an agent the keys.
+
+**Not for:** languages other than Python and TypeScript/JavaScript (out of scope), or metering
+calls the skill never runs (it cannot see traffic outside the instrumented copy).
+
 ## Scope & compatibility — read this first
 
 For **AI-agent-related codebases in Python or TypeScript/JavaScript**. Other languages are out of scope.
@@ -105,7 +140,7 @@ specific copy, and `--help` lists every flag. It finds project installs
 and global installs (`~/.agents/skills/api-call-guardrail`, `~/.claude/skills/api-call-guardrail`),
 then refreshes `skills-lock.json` so `npx skills list/check` still treats the copy as unmodified.
 
-## What the skill does — v2.19.6
+## What the skill does — v2.19.7
 
 A coding-agent skill for Python and TypeScript/JavaScript projects that makes billable API calls
 visible before they cost money. After download and before any setup it asks one question: full
